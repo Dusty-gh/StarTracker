@@ -1,4 +1,5 @@
 import { useState } from "react";
+import * as React from "react";
 import {
   Dialog,
   DialogContent,
@@ -7,19 +8,26 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Lock } from "lucide-react";
+import { Lock, AlertCircle } from "lucide-react";
 
 interface PinModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSuccess: () => void;
+  onSuccess: (pin: string) => void;
+  errorMessage?: string | null;
 }
 
-const CORRECT_PIN = "1234";
-
-export default function PinModal({ open, onOpenChange, onSuccess }: PinModalProps) {
+export default function PinModal({ open, onOpenChange, onSuccess, errorMessage }: PinModalProps) {
   const [pin, setPin] = useState("");
   const [error, setError] = useState(false);
+
+  // Reset error state when modal opens
+  React.useEffect(() => {
+    if (open) {
+      setPin("");
+      setError(false);
+    }
+  }, [open]);
 
   const handleNumberClick = (num: string) => {
     if (pin.length < 4) {
@@ -28,18 +36,10 @@ export default function PinModal({ open, onOpenChange, onSuccess }: PinModalProp
       
       if (newPin.length === 4) {
         setTimeout(() => {
-          if (newPin === CORRECT_PIN) {
-            setPin("");
-            setError(false);
-            onSuccess();
-            onOpenChange(false);
-          } else {
-            setError(true);
-            setTimeout(() => {
-              setPin("");
-              setError(false);
-            }, 500);
-          }
+          setPin("");
+          setError(false);
+          onSuccess(newPin);
+          onOpenChange(false);
         }, 100);
       }
     }
@@ -64,6 +64,13 @@ export default function PinModal({ open, onOpenChange, onSuccess }: PinModalProp
         </DialogHeader>
         
         <div className="space-y-6 py-4">
+          {errorMessage && (
+            <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 text-destructive">
+              <AlertCircle className="w-5 h-5" />
+              <p className="text-sm font-medium">{errorMessage}</p>
+            </div>
+          )}
+          
           <div className={`flex justify-center gap-2 transition-all ${error ? 'animate-pulse' : ''}`}>
             {[0, 1, 2, 3].map((i) => (
               <div

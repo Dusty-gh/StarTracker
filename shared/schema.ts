@@ -6,6 +6,7 @@ import { z } from "zod";
 export const stars = pgTable("stars", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   designType: text("design_type").notNull(),
+  memeUrl: text("meme_url"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

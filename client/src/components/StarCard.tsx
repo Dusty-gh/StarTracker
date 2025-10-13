@@ -1,5 +1,6 @@
 import { Sparkles, Cat, Rocket, Trophy, Rainbow } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { useState } from "react";
 
 export type StarDesignType = "sparkle" | "cat" | "rocket" | "trophy" | "rainbow";
 
@@ -7,6 +8,8 @@ interface StarCardProps {
   designType: StarDesignType;
   timestamp: Date;
   id: string;
+  memeUrl?: string | null;
+  isNew?: boolean;
 }
 
 const starConfigs = {
@@ -37,16 +40,29 @@ const starConfigs = {
   },
 };
 
-export default function StarCard({ designType, timestamp, id }: StarCardProps) {
+export default function StarCard({ designType, timestamp, id, memeUrl, isNew = false }: StarCardProps) {
   const config = starConfigs[designType];
   const Icon = config.icon;
+  const [imageError, setImageError] = useState(false);
 
   return (
     <Card
-      className={`w-20 h-20 md:w-24 md:h-24 flex items-center justify-center bg-gradient-to-br ${config.gradient} ${config.shadow} border-none hover-elevate transition-transform duration-300 hover:scale-105`}
+      className={`w-20 h-20 md:w-24 md:h-24 flex items-center justify-center overflow-hidden border-none hover-elevate transition-transform duration-300 hover:scale-105 ${
+        isNew ? 'animate-bounce' : ''
+      } ${!memeUrl || imageError ? `bg-gradient-to-br ${config.gradient} ${config.shadow}` : 'bg-card'}`}
       data-testid={`star-card-${id}`}
     >
-      <Icon className="w-10 h-10 md:w-12 md:h-12 text-white drop-shadow-lg" />
+      {memeUrl && !imageError ? (
+        <img
+          src={memeUrl}
+          alt="Star meme"
+          className="w-full h-full object-cover"
+          onError={() => setImageError(true)}
+          loading="lazy"
+        />
+      ) : (
+        <Icon className="w-10 h-10 md:w-12 md:h-12 text-white drop-shadow-lg" />
+      )}
     </Card>
   );
 }

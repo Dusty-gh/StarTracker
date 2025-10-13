@@ -23,8 +23,9 @@ export class MemStorage implements IStorage {
   async createStar(insertStar: InsertStar): Promise<Star> {
     const id = randomUUID();
     const star: Star = { 
-      ...insertStar, 
       id,
+      designType: insertStar.designType,
+      memeUrl: insertStar.memeUrl || null,
       createdAt: new Date(),
     };
     this.stars.set(id, star);

@@ -1,11 +1,13 @@
 import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
 import ProgressBar from "@/components/ProgressBar";
 import StarGrid from "@/components/StarGrid";
 import CompletedGoals from "@/components/CompletedGoals";
 import AddStarButton from "@/components/AddStarButton";
 import PinModal from "@/components/PinModal";
 import GoalAchievedModal from "@/components/GoalAchievedModal";
-import type { Star, Goal } from "@shared/schema";
+import type { Star, Goal, InsertStar } from "@shared/schema";
 
 const GOAL_SIZE = 20;
 
@@ -19,36 +21,79 @@ export default function Home() {
   const [pinModalOpen, setPinModalOpen] = useState(false);
   const [achievedModalOpen, setAchievedModalOpen] = useState(false);
   const [achievedGoalNumber, setAchievedGoalNumber] = useState(0);
-  
-  const mockAllStars: Star[] = Array.from({ length: 32 }, (_, i) => ({
-    id: `star-${i}`,
-    designType: getRandomDesign(),
-    createdAt: new Date(Date.now() - i * 3600000),
-  }));
+  const [newStarId, setNewStarId] = useState<string | null>(null);
+  const [pinError, setPinError] = useState<string | null>(null);
 
-  const totalStars = mockAllStars.length;
+  const { data: allStars = [], isLoading: starsLoading } = useQuery<Star[]>({
+    queryKey: ["/api/stars"],
+  });
+
+  const { data: completedGoals = [] } = useQuery<Goal[]>({
+    queryKey: ["/api/goals"],
+  });
+
+  const addStarMutation = useMutation({
+    mutationFn: async ({ data, parentKey }: { data: InsertStar; parentKey: string }) => {
+      const res = await fetch("/api/stars", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Parent-Key": parentKey,
+        },
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({ error: "Unknown error" }));
+        throw new Error(errorData.error || `${res.status}: ${res.statusText}`);
+      }
+
+      return await res.json() as Star;
+    },
+    onSuccess: (newStar: Star) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/stars"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/goals"] });
+      
+      setPinError(null);
+      setNewStarId(newStar.id);
+      setTimeout(() => setNewStarId(null), 2000);
+
+      const totalStars = allStars.length + 1;
+      if (totalStars % GOAL_SIZE === 0) {
+        setAchievedGoalNumber(Math.floor(totalStars / GOAL_SIZE));
+        setAchievedModalOpen(true);
+      }
+    },
+    onError: (error: Error) => {
+      setPinError(error.message);
+      setPinModalOpen(true);
+    },
+  });
+
+  const totalStars = allStars.length;
   const currentGoalProgress = totalStars % GOAL_SIZE;
-  const completedGoalsCount = Math.floor(totalStars / GOAL_SIZE);
+  const currentStars = allStars.slice(0, currentGoalProgress);
 
-  const currentStars = mockAllStars.slice(0, currentGoalProgress);
-  
-  const completedGoals: Goal[] = Array.from({ length: completedGoalsCount }, (_, i) => ({
-    goalNumber: completedGoalsCount - i,
-    completed: true,
-    stars: mockAllStars.slice(
-      (completedGoalsCount - i - 1) * GOAL_SIZE + currentGoalProgress,
-      (completedGoalsCount - i) * GOAL_SIZE + currentGoalProgress
-    ),
-  }));
-
-  const handleAddStar = () => {
-    console.log('Star added!');
-    
-    if ((totalStars + 1) % GOAL_SIZE === 0) {
-      setAchievedGoalNumber(Math.floor((totalStars + 1) / GOAL_SIZE));
-      setAchievedModalOpen(true);
-    }
+  const handleAddStar = (pin: string) => {
+    addStarMutation.mutate({
+      data: {
+        designType: getRandomDesign(),
+      },
+      parentKey: pin,
+    });
   };
+
+  if (starsLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="text-4xl animate-spin">⭐</div>
+          <p className="text-lg text-muted-foreground">Loading your stars...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background pb-24">
@@ -58,7 +103,7 @@ export default function Home() {
             Star Tracker
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground font-medium">
-            Complete tasks and earn amazing stars!
+            Complete tasks and earn amazing meme stars!
           </p>
         </header>
 
@@ -68,16 +113,16 @@ export default function Home() {
           {currentStars.length > 0 && (
             <div className="space-y-4">
               <h3 className="text-xl font-heading font-semibold text-foreground">
-                Your Stars
+                Your Meme Stars
               </h3>
-              <StarGrid stars={currentStars} />
+              <StarGrid stars={currentStars} newStarId={newStarId} />
             </div>
           )}
 
           {currentStars.length === 0 && (
             <div className="text-center py-12">
               <p className="text-lg text-muted-foreground">
-                Start completing tasks to earn your first stars!
+                Start completing tasks to earn your first meme stars!
               </p>
             </div>
           )}
@@ -96,6 +141,7 @@ export default function Home() {
         open={pinModalOpen}
         onOpenChange={setPinModalOpen}
         onSuccess={handleAddStar}
+        errorMessage={pinError}
       />
 
       <GoalAchievedModal
