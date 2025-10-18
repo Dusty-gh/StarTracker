@@ -1,0 +1,104 @@
+# Star Tracker - Motivational Web App for Children
+
+## Overview
+
+Star Tracker is a gamified motivational web application designed for children to track completed home tasks and earn visual rewards (stars) toward goals. The application features a child-friendly, celebration-focused interface with colorful star designs, confetti animations, and meme rewards. Parents control star additions through PIN authentication, while children enjoy watching their progress grow toward 20-star goals.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+**Framework**: React 18 with TypeScript, using Vite as the build tool and development server.
+
+**Routing**: Wouter for lightweight client-side routing with a simple single-page application structure.
+
+**UI Component Library**: Shadcn UI (New York style) built on Radix UI primitives, providing accessible, customizable components with Tailwind CSS styling.
+
+**State Management**: TanStack Query (React Query) for server state management, handling data fetching, caching, and synchronization with the backend.
+
+**Styling Approach**: 
+- Tailwind CSS with custom design tokens defined in CSS variables
+- Dark mode optimized with a playful color palette (purple accents, vibrant star colors)
+- Custom fonts from Google Fonts (Fredoka for headings, Inter for body text, Space Grotesk for numbers)
+- Gamification-inspired design following principles from Duolingo and Khan Academy Kids
+
+**Key UI Features**:
+- Canvas confetti animations for goal achievements
+- Progress tracking with visual feedback
+- Collapsible accordion for completed goals history
+- PIN-protected modal for parental controls
+- Responsive grid layout for star displays
+
+### Backend Architecture
+
+**Runtime**: Node.js with Express.js server framework.
+
+**API Design**: RESTful endpoints with JSON responses:
+- `GET /api/stars` - Retrieve all earned stars
+- `POST /api/stars` - Create new star (requires parent PIN authentication)
+- `GET /api/goals` - Calculate and return goal progress
+
+**Authentication**: Simple PIN-based parental control using custom middleware (`requireParentAuth`). PIN is validated via `X-Parent-Key` header against environment variable `PARENT_PIN` (defaults to "1234").
+
+**Data Storage Strategy**: 
+- In-memory storage (`MemStorage`) for development/testing
+- Database-ready architecture with `IStorage` interface for easy swapping to persistent storage
+- Drizzle ORM configured for PostgreSQL (Neon serverless) for production use
+
+**Business Logic**:
+- Goal calculation: Groups stars into 20-star goals, tracking both completed and in-progress goals
+- Star creation includes automatic meme fetching from external API
+- Chronological sorting of stars (newest first)
+
+### Data Storage Solutions
+
+**Database**: PostgreSQL via Neon serverless (@neondatabase/serverless) with WebSocket support for serverless environments.
+
+**ORM**: Drizzle ORM with schema-first approach:
+- `stars` table: Stores star records with unique ID, design type, optional meme URL, and timestamp
+- Schema validation using Zod for runtime type safety
+- Migration support configured through `drizzle-kit`
+
+**Schema Design**:
+```typescript
+- id: Auto-generated UUID (primary key)
+- designType: Text field for star variant (sparkle, cat, rocket, trophy, rainbow)
+- memeUrl: Optional text field for child-friendly meme image
+- createdAt: Timestamp with automatic default
+```
+
+**Storage Interface**: Abstracted through `IStorage` interface allowing seamless transition between in-memory (`MemStorage`) and database implementations.
+
+### External Dependencies
+
+**Third-Party APIs**:
+- **APILeague Meme API**: Fetches child-friendly memes based on safe keywords (cat, dog, cartoon, superhero, etc.). Falls back to placeholder image if API key not configured.
+- Keywords filtered for child safety with hardcoded whitelist
+- Error handling with graceful degradation
+
+**UI Libraries**:
+- **Radix UI**: Headless accessible components (dialogs, accordions, progress bars, etc.)
+- **Lucide React**: Icon library for consistent iconography
+- **Canvas Confetti**: Celebration animations for goal achievements
+- **date-fns**: Date formatting for completed goal timestamps
+
+**Development Tools**:
+- **Vite**: Fast development server with HMR, production builds
+- **TypeScript**: Type safety across client and server
+- **Tailwind CSS**: Utility-first styling with PostCSS processing
+- **Wouter**: Minimal routing library
+
+**Build & Deployment**:
+- Production build: Vite bundles frontend, esbuild bundles server to ESM format
+- Development: Concurrent Vite dev server with Express API proxy
+- Session management: `connect-pg-simple` for PostgreSQL-backed sessions (though not actively used in current implementation)
+
+**Environment Configuration**:
+- `DATABASE_URL`: PostgreSQL connection string (required for production)
+- `PARENT_PIN`: PIN for parental authentication (defaults to "1234")
+- `APILEAGUE_API_KEY`: Optional API key for meme service
+- `NODE_ENV`: Environment detection (development/production)
