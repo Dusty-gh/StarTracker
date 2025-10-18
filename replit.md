@@ -78,8 +78,10 @@ Preferred communication style: Simple, everyday language.
 ### External Dependencies
 
 **Third-Party APIs**:
-- **APILeague Meme API**: Fetches child-friendly memes based on safe keywords. Falls back to placeholder image if API key not configured.
+- **APILeague GIF Search API**: Fetches animated GIFs based on child-friendly keywords using the `search-gifs` endpoint. GIF animations are more engaging for children than static images.
 - Keywords: Configurable via `MEME_KEYWORDS` environment variable (comma-separated). Default keywords: "cat", "dog", "rainbow friends", "Poppy playtime", "cartoon", "superhero", "dinosaur", "star wars"
+- Selects one random keyword per star for varied content
+- Returns GIFs from sources like Tenor, Giphy
 - Error handling with graceful degradation and image loading error fallback
 
 **UI Libraries**:

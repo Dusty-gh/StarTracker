@@ -17,64 +17,66 @@ function getKeywordsList(): string[] {
 
 const DEFAULT_MEME_URL = "https://via.placeholder.com/400x400/a855f7/ffffff?text=Star+Earned";
 
-interface MemeApiResponse {
-  url: string;
-  description?: string;
-  type?: string;
-  width?: number;
-  height?: number;
+interface GifApiResponse {
+  images: Array<{
+    url: string;
+    width?: number;
+    height?: number;
+  }>;
 }
 
 export class MemeService {
   private apiKey: string;
-  private apiUrl = "https://api.apileague.com/retrieve-random-meme";
+  private apiUrl = "https://api.apileague.com/search-gifs";
 
   constructor() {
     this.apiKey = process.env.APILEAGUE_API_KEY || "";
     if (!this.apiKey) {
-      console.warn("APILEAGUE_API_KEY not set. Meme fetching will use default images.");
+      console.warn("APILEAGUE_API_KEY not set. GIF fetching will use default images.");
     }
   }
 
-  private getRandomKeywords(): string {
+  private getRandomKeyword(): string {
     const keywords = getKeywordsList();
-    const numKeywords = Math.random() > 0.5 ? 2 : 1;
-    const shuffled = [...keywords].sort(() => 0.5 - Math.random());
-    return shuffled.slice(0, numKeywords).join(",");
+    const randomIndex = Math.floor(Math.random() * keywords.length);
+    return keywords[randomIndex];
   }
 
   async fetchRandomMeme(): Promise<string> {
     if (!this.apiKey) {
-      console.log("No API key available, using default meme");
+      console.log("No API key available, using default image");
       return DEFAULT_MEME_URL;
     }
 
     try {
-      const keywords = this.getRandomKeywords();
-      console.log(`Fetching meme with keywords: ${keywords}`);
+      const keyword = this.getRandomKeyword();
+      console.log(`Fetching GIF with keyword: ${keyword}`);
 
-      const response = await fetch(`${this.apiUrl}?keywords=${encodeURIComponent(keywords)}`, {
-        headers: {
-          "x-api-key": this.apiKey,
-        },
-      });
+      const response = await fetch(
+        `${this.apiUrl}?query=${encodeURIComponent(keyword)}&number=1`,
+        {
+          headers: {
+            "x-api-key": this.apiKey,
+          },
+        }
+      );
 
       if (!response.ok) {
-        console.error(`Meme API error: ${response.status} ${response.statusText}`);
+        console.error(`GIF API error: ${response.status} ${response.statusText}`);
         return DEFAULT_MEME_URL;
       }
 
-      const data: MemeApiResponse = await response.json();
+      const data: GifApiResponse = await response.json();
       
-      if (data.url) {
-        console.log(`Successfully fetched meme: ${data.url}`);
-        return data.url;
+      if (data.images && data.images.length > 0 && data.images[0].url) {
+        console.log(`Successfully fetched GIF: ${data.images[0].url}`);
+        return data.images[0].url;
       } else {
-        console.warn("No URL in meme response, using default");
+        console.warn("No GIF in response, using default");
         return DEFAULT_MEME_URL;
       }
     } catch (error) {
-      console.error("Error fetching meme:", error);
+      console.error("Error fetching GIF:", error);
       return DEFAULT_MEME_URL;
     }
   }

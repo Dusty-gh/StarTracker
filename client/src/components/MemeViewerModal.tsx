@@ -2,9 +2,11 @@ import { useState } from "react";
 import {
   Dialog,
   DialogContent,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import { X, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
 interface MemeViewerModalProps {
   open: boolean;
@@ -26,7 +28,13 @@ export default function MemeViewerModal({
       <DialogContent 
         className="sm:max-w-3xl p-0 overflow-hidden bg-transparent border-none shadow-2xl"
         data-testid="modal-meme-viewer"
+        aria-describedby="meme-description"
       >
+        <VisuallyHidden>
+          <DialogTitle>Star Reward</DialogTitle>
+          <p id="meme-description">View your earned star reward</p>
+        </VisuallyHidden>
+        
         <div className="relative">
           <Button
             size="icon"
