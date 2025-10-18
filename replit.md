@@ -32,6 +32,8 @@ Preferred communication style: Simple, everyday language.
 - Collapsible accordion for completed goals history
 - PIN-protected modal for parental controls
 - Responsive grid layout for star displays
+- Meme viewer modal - click any star to view its meme in full size
+- Interactive star cards with hover effects and click handlers
 
 ### Backend Architecture
 
@@ -76,9 +78,9 @@ Preferred communication style: Simple, everyday language.
 ### External Dependencies
 
 **Third-Party APIs**:
-- **APILeague Meme API**: Fetches child-friendly memes based on safe keywords (cat, dog, cartoon, superhero, etc.). Falls back to placeholder image if API key not configured.
-- Keywords filtered for child safety with hardcoded whitelist
-- Error handling with graceful degradation
+- **APILeague Meme API**: Fetches child-friendly memes based on safe keywords. Falls back to placeholder image if API key not configured.
+- Keywords: Configurable via `MEME_KEYWORDS` environment variable (comma-separated). Default keywords: "cat", "dog", "rainbow friends", "Poppy playtime", "cartoon", "superhero", "dinosaur", "star wars"
+- Error handling with graceful degradation and image loading error fallback
 
 **UI Libraries**:
 - **Radix UI**: Headless accessible components (dialogs, accordions, progress bars, etc.)
@@ -101,4 +103,5 @@ Preferred communication style: Simple, everyday language.
 - `DATABASE_URL`: PostgreSQL connection string (required for production)
 - `PARENT_PIN`: PIN for parental authentication (defaults to "1234")
 - `APILEAGUE_API_KEY`: Optional API key for meme service
+- `MEME_KEYWORDS`: Comma-separated list of meme keywords (defaults to: "cat, dog, rainbow friends, Poppy playtime, cartoon, superhero, dinosaur, star wars")
 - `NODE_ENV`: Environment detection (development/production)
