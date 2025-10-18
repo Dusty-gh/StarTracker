@@ -6,14 +6,15 @@ import {
 } from "@/components/ui/accordion";
 import { Card } from "@/components/ui/card";
 import StarGrid from "./StarGrid";
-import type { Goal } from "@shared/schema";
+import type { Goal, Star } from "@shared/schema";
 import { format } from "date-fns";
 
 interface CompletedGoalsProps {
   goals: Goal[];
+  onStarClick?: (star: Star) => void;
 }
 
-export default function CompletedGoals({ goals }: CompletedGoalsProps) {
+export default function CompletedGoals({ goals, onStarClick }: CompletedGoalsProps) {
   if (goals.length === 0) {
     return null;
   }
@@ -45,7 +46,7 @@ export default function CompletedGoals({ goals }: CompletedGoalsProps) {
                   </div>
                 </AccordionTrigger>
                 <AccordionContent className="px-6 pb-6">
-                  <StarGrid stars={goal.stars} muted />
+                  <StarGrid stars={goal.stars} muted onStarClick={onStarClick} />
                 </AccordionContent>
               </Card>
             </AccordionItem>

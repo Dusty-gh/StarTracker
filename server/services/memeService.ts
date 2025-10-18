@@ -1,9 +1,19 @@
-const CHILD_FRIENDLY_KEYWORDS = [
-  "cat", "dog", "funny", "cute", "rainbow friends", "Poppy playtime",
-  "minecraft", "lego", "cartoon", "superhero", "robot", "panda",
-  "baby animal", "unicorn", "dinosaur", "emoji", "happy", "smile",
-  "surprised", "silly face"
+const DEFAULT_KEYWORDS = [
+  "cat", "dog", "rainbow friends", "Poppy playtime", 
+  "cartoon", "superhero", "dinosaur", "star wars"
 ];
+
+function getKeywordsList(): string[] {
+  const envKeywords = process.env.MEME_KEYWORDS;
+  if (envKeywords) {
+    const parsed = envKeywords.split(',').map(k => k.trim()).filter(k => k.length > 0);
+    // If env var is set but results in empty array, fall back to defaults
+    if (parsed.length > 0) {
+      return parsed;
+    }
+  }
+  return DEFAULT_KEYWORDS;
+}
 
 const DEFAULT_MEME_URL = "https://via.placeholder.com/400x400/a855f7/ffffff?text=Star+Earned";
 
@@ -27,8 +37,9 @@ export class MemeService {
   }
 
   private getRandomKeywords(): string {
+    const keywords = getKeywordsList();
     const numKeywords = Math.random() > 0.5 ? 2 : 1;
-    const shuffled = [...CHILD_FRIENDLY_KEYWORDS].sort(() => 0.5 - Math.random());
+    const shuffled = [...keywords].sort(() => 0.5 - Math.random());
     return shuffled.slice(0, numKeywords).join(",");
   }
 

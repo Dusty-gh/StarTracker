@@ -10,6 +10,7 @@ interface StarCardProps {
   id: string;
   memeUrl?: string | null;
   isNew?: boolean;
+  onClick?: () => void;
 }
 
 const starConfigs = {
@@ -40,7 +41,7 @@ const starConfigs = {
   },
 };
 
-export default function StarCard({ designType, timestamp, id, memeUrl, isNew = false }: StarCardProps) {
+export default function StarCard({ designType, timestamp, id, memeUrl, isNew = false, onClick }: StarCardProps) {
   const config = starConfigs[designType];
   const Icon = config.icon;
   const [imageError, setImageError] = useState(false);
@@ -49,8 +50,11 @@ export default function StarCard({ designType, timestamp, id, memeUrl, isNew = f
     <Card
       className={`w-20 h-20 md:w-24 md:h-24 flex items-center justify-center overflow-hidden border-none hover-elevate transition-transform duration-300 hover:scale-105 ${
         isNew ? 'animate-bounce' : ''
-      } ${!memeUrl || imageError ? `bg-gradient-to-br ${config.gradient} ${config.shadow}` : 'bg-card'}`}
+      } ${!memeUrl || imageError ? `bg-gradient-to-br ${config.gradient} ${config.shadow}` : 'bg-card'} ${
+        onClick ? 'cursor-pointer' : ''
+      }`}
       data-testid={`star-card-${id}`}
+      onClick={onClick}
     >
       {memeUrl && !imageError ? (
         <img

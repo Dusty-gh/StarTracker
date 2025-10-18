@@ -7,6 +7,7 @@ import CompletedGoals from "@/components/CompletedGoals";
 import AddStarButton from "@/components/AddStarButton";
 import PinModal from "@/components/PinModal";
 import GoalAchievedModal from "@/components/GoalAchievedModal";
+import MemeViewerModal from "@/components/MemeViewerModal";
 import type { Star, Goal, InsertStar } from "@shared/schema";
 
 const GOAL_SIZE = 20;
@@ -23,6 +24,8 @@ export default function Home() {
   const [achievedGoalNumber, setAchievedGoalNumber] = useState(0);
   const [newStarId, setNewStarId] = useState<string | null>(null);
   const [pinError, setPinError] = useState<string | null>(null);
+  const [selectedStar, setSelectedStar] = useState<Star | null>(null);
+  const [memeViewerOpen, setMemeViewerOpen] = useState(false);
 
   const { data: allStars = [], isLoading: starsLoading } = useQuery<Star[]>({
     queryKey: ["/api/stars"],
@@ -84,6 +87,11 @@ export default function Home() {
     });
   };
 
+  const handleStarClick = (star: Star) => {
+    setSelectedStar(star);
+    setMemeViewerOpen(true);
+  };
+
   if (starsLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -115,7 +123,7 @@ export default function Home() {
               <h3 className="text-xl font-heading font-semibold text-foreground">
                 Your Meme Stars
               </h3>
-              <StarGrid stars={currentStars} newStarId={newStarId} />
+              <StarGrid stars={currentStars} newStarId={newStarId} onStarClick={handleStarClick} />
             </div>
           )}
 
@@ -130,7 +138,7 @@ export default function Home() {
 
         {completedGoals.length > 0 && (
           <div className="pt-8 border-t">
-            <CompletedGoals goals={completedGoals} />
+            <CompletedGoals goals={completedGoals} onStarClick={handleStarClick} />
           </div>
         )}
       </div>
@@ -148,6 +156,13 @@ export default function Home() {
         open={achievedModalOpen}
         onOpenChange={setAchievedModalOpen}
         goalNumber={achievedGoalNumber}
+      />
+
+      <MemeViewerModal
+        open={memeViewerOpen}
+        onOpenChange={setMemeViewerOpen}
+        memeUrl={selectedStar?.memeUrl || null}
+        designType={selectedStar?.designType || "sparkle"}
       />
     </div>
   );
