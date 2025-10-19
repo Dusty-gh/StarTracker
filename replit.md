@@ -79,10 +79,11 @@ Preferred communication style: Simple, everyday language.
 ### External Dependencies
 
 **Third-Party APIs**:
-- **APILeague GIF Search API**: Fetches animated GIFs based on child-friendly keywords using the `search-gifs` endpoint. GIF animations are more engaging for children than static images.
+- **Giphy Random API**: Fetches animated GIFs from Giphy using the `random` endpoint with child-safe filtering (rating: "g").
 - Keywords: Configurable via `MEME_KEYWORDS` environment variable (comma-separated). Default keywords: "cat", "dog", "rainbow friends", "Poppy playtime", "cartoon", "superhero", "dinosaur", "star wars"
-- Selects one random keyword per star for varied content
-- Returns GIFs from sources like Tenor, Giphy
+- Selects one random keyword per star as a tag parameter
+- Returns GIFs from Giphy CDN (media.giphy.com)
+- Includes required Giphy attribution in footer ("GIFs powered by GIPHY")
 - Error handling with graceful degradation and image loading error fallback
 
 **UI Libraries**:
@@ -105,6 +106,6 @@ Preferred communication style: Simple, everyday language.
 **Environment Configuration**:
 - `DATABASE_URL`: PostgreSQL connection string (required for production)
 - `PARENT_PIN`: PIN for parental authentication (defaults to "1234")
-- `APILEAGUE_API_KEY`: Optional API key for meme service
+- `GIPHY_API_KEY`: Required API key for Giphy service
 - `MEME_KEYWORDS`: Comma-separated list of meme keywords (defaults to: "cat, dog, rainbow friends, Poppy playtime, cartoon, superhero, dinosaur, star wars")
 - `NODE_ENV`: Environment detection (development/production)
