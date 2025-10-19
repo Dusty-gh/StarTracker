@@ -164,6 +164,23 @@ export default function Home() {
         memeUrl={selectedStar?.memeUrl || null}
         designType={selectedStar?.designType || "sparkle"}
       />
+
+      <footer className="fixed bottom-0 left-0 right-0 py-2 bg-background/80 backdrop-blur-sm border-t">
+        <div className="max-w-5xl mx-auto px-4 text-center">
+          <p className="text-xs text-muted-foreground" data-testid="text-giphy-attribution">
+            GIFs powered by{" "}
+            <a 
+              href="https://giphy.com" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="font-semibold hover:text-foreground transition-colors"
+              data-testid="link-giphy"
+            >
+              GIPHY
+            </a>
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }
