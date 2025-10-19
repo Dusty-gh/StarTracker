@@ -47,9 +47,10 @@ Preferred communication style: Simple, everyday language.
 **Authentication**: Simple PIN-based parental control using custom middleware (`requireParentAuth`). PIN is validated via `X-Parent-Key` header against environment variable `PARENT_PIN` (defaults to "1234").
 
 **Data Storage Strategy**: 
-- In-memory storage (`MemStorage`) for development/testing
-- Database-ready architecture with `IStorage` interface for easy swapping to persistent storage
-- Drizzle ORM configured for PostgreSQL (Neon serverless) for production use
+- PostgreSQL database storage (`DatabaseStorage`) using Drizzle ORM
+- All stars are persisted to PostgreSQL and survive server restarts
+- `IStorage` interface allows future storage backend changes if needed
+- Drizzle ORM handles all database operations with type safety
 
 **Business Logic**:
 - Goal calculation: Groups stars into 20-star goals, tracking both completed and in-progress goals
