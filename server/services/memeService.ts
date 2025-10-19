@@ -17,22 +17,26 @@ function getKeywordsList(): string[] {
 
 const DEFAULT_MEME_URL = "https://via.placeholder.com/400x400/a855f7/ffffff?text=Star+Earned";
 
-interface GifApiResponse {
-  images: Array<{
-    url: string;
-    width?: number;
-    height?: number;
-  }>;
+interface GiphyApiResponse {
+  data: {
+    images: {
+      original: {
+        url: string;
+        width: string;
+        height: string;
+      };
+    };
+  };
 }
 
 export class MemeService {
   private apiKey: string;
-  private apiUrl = "https://api.apileague.com/search-gifs";
+  private apiUrl = "https://api.giphy.com/v1/gifs/random";
 
   constructor() {
-    this.apiKey = process.env.APILEAGUE_API_KEY || "";
+    this.apiKey = process.env.GIPHY_API_KEY || "";
     if (!this.apiKey) {
-      console.warn("APILEAGUE_API_KEY not set. GIF fetching will use default images.");
+      console.warn("GIPHY_API_KEY not set. GIF fetching will use default images.");
     }
   }
 
@@ -49,34 +53,33 @@ export class MemeService {
     }
 
     try {
-      const keyword = this.getRandomKeyword();
-      console.log(`Fetching GIF with keyword: ${keyword}`);
+      const tag = this.getRandomKeyword();
+      console.log(`Fetching Giphy GIF with tag: ${tag}`);
 
-      const response = await fetch(
-        `${this.apiUrl}?query=${encodeURIComponent(keyword)}&number=1`,
-        {
-          headers: {
-            "x-api-key": this.apiKey,
-          },
-        }
-      );
+      const url = new URL(this.apiUrl);
+      url.searchParams.append('api_key', this.apiKey);
+      url.searchParams.append('tag', tag);
+      url.searchParams.append('rating', 'g');
+
+      const response = await fetch(url.toString());
 
       if (!response.ok) {
-        console.error(`GIF API error: ${response.status} ${response.statusText}`);
+        console.error(`Giphy API error: ${response.status} ${response.statusText}`);
         return DEFAULT_MEME_URL;
       }
 
-      const data: GifApiResponse = await response.json();
+      const data: GiphyApiResponse = await response.json();
       
-      if (data.images && data.images.length > 0 && data.images[0].url) {
-        console.log(`Successfully fetched GIF: ${data.images[0].url}`);
-        return data.images[0].url;
+      if (data.data?.images?.original?.url) {
+        const gifUrl = data.data.images.original.url;
+        console.log(`Successfully fetched Giphy GIF: ${gifUrl}`);
+        return gifUrl;
       } else {
-        console.warn("No GIF in response, using default");
+        console.warn("No GIF in Giphy response, using default");
         return DEFAULT_MEME_URL;
       }
     } catch (error) {
-      console.error("Error fetching GIF:", error);
+      console.error("Error fetching Giphy GIF:", error);
       return DEFAULT_MEME_URL;
     }
   }
