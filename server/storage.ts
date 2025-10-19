@@ -1,5 +1,6 @@
-import { type Star, type InsertStar, type Goal } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { type Star, type InsertStar, type Goal, stars } from "@shared/schema";
+import { db } from "./db";
+import { desc } from "drizzle-orm";
 
 export interface IStorage {
   getAllStars(): Promise<Star[]>;
@@ -7,28 +8,13 @@ export interface IStorage {
   getGoals(): Promise<Goal[]>;
 }
 
-export class MemStorage implements IStorage {
-  private stars: Map<string, Star>;
-
-  constructor() {
-    this.stars = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
   async getAllStars(): Promise<Star[]> {
-    return Array.from(this.stars.values()).sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
+    return await db.select().from(stars).orderBy(desc(stars.createdAt));
   }
 
   async createStar(insertStar: InsertStar): Promise<Star> {
-    const id = randomUUID();
-    const star: Star = { 
-      id,
-      designType: insertStar.designType,
-      memeUrl: insertStar.memeUrl || null,
-      createdAt: new Date(),
-    };
-    this.stars.set(id, star);
+    const [star] = await db.insert(stars).values(insertStar).returning();
     return star;
   }
 
@@ -55,4 +41,4 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
