@@ -1,6 +1,5 @@
 const DEFAULT_KEYWORDS = [
-  "cat", "dog", "rainbow friends", "Poppy playtime", 
-  "cartoon", "superhero", "dinosaur", "star wars"
+  "cat", "Poppy playtime", "dinosaur", "star wars", "italian brainrot", "huggy wuggy", "roblox"
 ];
 
 function getKeywordsList(): string[] {
