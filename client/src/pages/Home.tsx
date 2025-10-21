@@ -26,6 +26,9 @@ export default function Home() {
   const [pinError, setPinError] = useState<string | null>(null);
   const [selectedStar, setSelectedStar] = useState<Star | null>(null);
   const [memeViewerOpen, setMemeViewerOpen] = useState(false);
+  const [canRefreshGif, setCanRefreshGif] = useState(false);
+  const [lastUsedPin, setLastUsedPin] = useState<string | null>(null);
+  const [pendingCelebration, setPendingCelebration] = useState<number | null>(null);
 
   const { data: allStars = [], isLoading: starsLoading } = useQuery<Star[]>({
     queryKey: ["/api/stars"],
@@ -52,20 +55,24 @@ export default function Home() {
         throw new Error(errorData.error || `${res.status}: ${res.statusText}`);
       }
 
-      return await res.json() as Star;
+      return { star: await res.json() as Star, pin: parentKey };
     },
-    onSuccess: (newStar: Star) => {
+    onSuccess: ({ star: newStar, pin }) => {
       queryClient.invalidateQueries({ queryKey: ["/api/stars"] });
       queryClient.invalidateQueries({ queryKey: ["/api/goals"] });
       
       setPinError(null);
       setNewStarId(newStar.id);
+      setLastUsedPin(pin);
       setTimeout(() => setNewStarId(null), 2000);
+
+      setSelectedStar(newStar);
+      setCanRefreshGif(true);
+      setMemeViewerOpen(true);
 
       const totalStars = allStars.length + 1;
       if (totalStars % GOAL_SIZE === 0) {
-        setAchievedGoalNumber(Math.floor(totalStars / GOAL_SIZE));
-        setAchievedModalOpen(true);
+        setPendingCelebration(Math.floor(totalStars / GOAL_SIZE));
       }
     },
     onError: (error: Error) => {
@@ -89,7 +96,26 @@ export default function Home() {
 
   const handleStarClick = (star: Star) => {
     setSelectedStar(star);
+    setCanRefreshGif(false);
     setMemeViewerOpen(true);
+  };
+
+  const handleMemeViewerClose = (open: boolean) => {
+    setMemeViewerOpen(open);
+    
+    if (!open) {
+      if (pendingCelebration !== null) {
+        setAchievedGoalNumber(pendingCelebration);
+        setAchievedModalOpen(true);
+        setPendingCelebration(null);
+      }
+      setCanRefreshGif(false);
+    }
+  };
+
+  const handleGifRefresh = (updatedStar: Star) => {
+    setSelectedStar(updatedStar);
+    queryClient.invalidateQueries({ queryKey: ["/api/stars"] });
   };
 
   if (starsLoading) {
@@ -160,9 +186,13 @@ export default function Home() {
 
       <MemeViewerModal
         open={memeViewerOpen}
-        onOpenChange={setMemeViewerOpen}
+        onOpenChange={handleMemeViewerClose}
         memeUrl={selectedStar?.memeUrl || null}
         designType={selectedStar?.designType || "sparkle"}
+        starId={selectedStar?.id || null}
+        canRefresh={canRefreshGif}
+        parentPin={lastUsedPin}
+        onRefresh={handleGifRefresh}
       />
 
       <footer className="fixed bottom-0 left-0 right-0 py-2 bg-background/80 backdrop-blur-sm border-t">

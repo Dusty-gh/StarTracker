@@ -49,6 +49,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/stars/:id/refresh-gif", requireParentAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      const newMemeUrl = await memeService.fetchRandomMeme();
+      
+      const updatedStar = await storage.updateStarMemeUrl(id, newMemeUrl);
+      
+      res.json(updatedStar);
+    } catch (error) {
+      console.error("Error refreshing star GIF:", error);
+      res.status(500).json({ error: "Failed to refresh GIF" });
+    }
+  });
+
   app.get("/api/goals", async (req, res) => {
     try {
       const goals = await storage.getGoals();

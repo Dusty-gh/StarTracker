@@ -1,10 +1,11 @@
 import { type Star, type InsertStar, type Goal, stars } from "@shared/schema";
 import { db } from "./db";
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 
 export interface IStorage {
   getAllStars(): Promise<Star[]>;
   createStar(star: InsertStar): Promise<Star>;
+  updateStarMemeUrl(id: string, memeUrl: string): Promise<Star>;
   getGoals(): Promise<Goal[]>;
 }
 
@@ -16,6 +17,15 @@ export class DatabaseStorage implements IStorage {
   async createStar(insertStar: InsertStar): Promise<Star> {
     const [star] = await db.insert(stars).values(insertStar).returning();
     return star;
+  }
+
+  async updateStarMemeUrl(id: string, memeUrl: string): Promise<Star> {
+    const [updatedStar] = await db
+      .update(stars)
+      .set({ memeUrl })
+      .where(eq(stars.id, id))
+      .returning();
+    return updatedStar;
   }
 
   async getGoals(): Promise<Goal[]> {
