@@ -32,7 +32,9 @@ Preferred communication style: Simple, everyday language.
 - Collapsible accordion for completed goals history
 - PIN-protected modal for parental controls
 - Responsive grid layout for star displays
-- Meme viewer modal - click any star to view its meme in full size
+- **Auto-opening GIF viewer**: Modal automatically opens after adding a star to show the earned reward
+- **GIF refresh feature**: "Change GIF" button allows refreshing the meme if the child doesn't like it (only available immediately after earning the star, not on subsequent views)
+- **Modal sequencing**: When completing a 20-star goal, the GIF modal opens first, then the celebration modal appears after closing the GIF viewer
 - Interactive star cards with hover effects and click handlers
 
 ### Backend Architecture
@@ -42,6 +44,7 @@ Preferred communication style: Simple, everyday language.
 **API Design**: RESTful endpoints with JSON responses:
 - `GET /api/stars` - Retrieve all earned stars
 - `POST /api/stars` - Create new star (requires parent PIN authentication)
+- `PATCH /api/stars/:id/refresh-gif` - Update star's GIF to a new random meme (requires parent PIN authentication)
 - `GET /api/goals` - Calculate and return goal progress
 
 **Authentication**: Simple PIN-based parental control using custom middleware (`requireParentAuth`). PIN is validated via `X-Parent-Key` header against environment variable `PARENT_PIN` (defaults to "1234").
