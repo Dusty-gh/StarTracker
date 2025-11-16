@@ -1,6 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { storage } from "./storage";
 
 const app = express();
 app.use(express.json());
@@ -36,7 +37,35 @@ app.use((req, res, next) => {
   next();
 });
 
+async function initializeTags() {
+  try {
+    const existingTags = await storage.getAllTags();
+    
+    if (existingTags.length > 0) {
+      log(`Found ${existingTags.length} existing tags in database`);
+      return;
+    }
+    
+    const DEFAULT_TAGS = [
+      "cat", "Poppy playtime", "dinosaur", "star wars", 
+      "italian brainrot", "huggy wuggy", "roblox"
+    ];
+    
+    log("No tags found in database, initializing with default tags...");
+    
+    for (const tagName of DEFAULT_TAGS) {
+      await storage.createTag({ name: tagName });
+    }
+    
+    log(`Successfully initialized ${DEFAULT_TAGS.length} default tags`);
+  } catch (error) {
+    console.error("Error initializing tags:", error);
+  }
+}
+
 (async () => {
+  await initializeTags();
+  
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

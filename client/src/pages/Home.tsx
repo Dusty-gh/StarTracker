@@ -8,6 +8,9 @@ import AddStarButton from "@/components/AddStarButton";
 import PinModal from "@/components/PinModal";
 import GoalAchievedModal from "@/components/GoalAchievedModal";
 import MemeViewerModal from "@/components/MemeViewerModal";
+import TagsManagerModal from "@/components/TagsManagerModal";
+import { Button } from "@/components/ui/button";
+import { Settings } from "lucide-react";
 import type { Star, Goal, InsertStar } from "@shared/schema";
 
 const GOAL_SIZE = 20;
@@ -29,6 +32,8 @@ export default function Home() {
   const [canRefreshGif, setCanRefreshGif] = useState(false);
   const [lastUsedPin, setLastUsedPin] = useState<string | null>(null);
   const [pendingCelebration, setPendingCelebration] = useState<number | null>(null);
+  const [tagsManagerOpen, setTagsManagerOpen] = useState(false);
+  const [pinForSettings, setPinForSettings] = useState(false);
 
   const { data: allStars = [], isLoading: starsLoading } = useQuery<Star[]>({
     queryKey: ["/api/stars"],
@@ -94,6 +99,21 @@ export default function Home() {
     });
   };
 
+  const handleSettingsPin = (pin: string) => {
+    setLastUsedPin(pin);
+    setPinError(null);
+    setPinForSettings(false);
+    setTagsManagerOpen(true);
+  };
+
+  const handlePinModalSubmit = (pin: string) => {
+    if (pinForSettings) {
+      handleSettingsPin(pin);
+    } else {
+      handleAddStar(pin);
+    }
+  };
+
   const handleStarClick = (star: Star) => {
     setSelectedStar(star);
     setCanRefreshGif(false);
@@ -118,6 +138,11 @@ export default function Home() {
     queryClient.invalidateQueries({ queryKey: ["/api/stars"] });
   };
 
+  const handleOpenSettings = () => {
+    setPinForSettings(true);
+    setPinModalOpen(true);
+  };
+
   if (starsLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -132,11 +157,26 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background pb-24">
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-12">
-        <header className="text-center space-y-4">
-          <h1 className="text-5xl md:text-7xl font-heading font-bold bg-gradient-to-r from-primary via-chart-2 to-chart-3 bg-clip-text text-transparent">
-            Star Tracker
-          </h1>
-          <p className="text-lg md:text-xl text-muted-foreground font-medium">
+        <header className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex-1" />
+            <div className="flex-1 text-center">
+              <h1 className="text-5xl md:text-7xl font-heading font-bold bg-gradient-to-r from-primary via-chart-2 to-chart-3 bg-clip-text text-transparent">
+                Star Tracker
+              </h1>
+            </div>
+            <div className="flex-1 flex justify-end">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleOpenSettings}
+                data-testid="button-open-settings"
+              >
+                <Settings className="w-5 h-5" />
+              </Button>
+            </div>
+          </div>
+          <p className="text-lg md:text-xl text-muted-foreground font-medium text-center">
             Complete tasks and earn amazing meme stars!
           </p>
         </header>
@@ -173,8 +213,11 @@ export default function Home() {
       
       <PinModal
         open={pinModalOpen}
-        onOpenChange={setPinModalOpen}
-        onSuccess={handleAddStar}
+        onOpenChange={(open) => {
+          setPinModalOpen(open);
+          if (!open) setPinForSettings(false);
+        }}
+        onSuccess={handlePinModalSubmit}
         errorMessage={pinError}
       />
 
@@ -194,6 +237,14 @@ export default function Home() {
         parentPin={lastUsedPin}
         onRefresh={handleGifRefresh}
       />
+
+      {lastUsedPin && (
+        <TagsManagerModal
+          open={tagsManagerOpen}
+          onOpenChange={setTagsManagerOpen}
+          parentPin={lastUsedPin}
+        />
+      )}
 
       <footer className="fixed bottom-0 left-0 right-0 py-2 bg-background/80 backdrop-blur-sm border-t">
         <div className="max-w-5xl mx-auto px-4 text-center">

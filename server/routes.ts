@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { memeService } from "./services/memeService";
-import { insertStarSchema } from "@shared/schema";
+import { insertStarSchema, insertTagSchema } from "@shared/schema";
 import { z } from "zod";
 
 const PARENT_PIN = process.env.PARENT_PIN || "1234";
@@ -71,6 +71,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching goals:", error);
       res.status(500).json({ error: "Failed to fetch goals" });
+    }
+  });
+
+  app.get("/api/tags", async (req, res) => {
+    try {
+      const tags = await storage.getAllTags();
+      res.json(tags);
+    } catch (error) {
+      console.error("Error fetching tags:", error);
+      res.status(500).json({ error: "Failed to fetch tags" });
+    }
+  });
+
+  app.post("/api/tags", requireParentAuth, async (req, res) => {
+    try {
+      const rawData = req.body;
+      
+      if (rawData.name && typeof rawData.name === "string") {
+        rawData.name = rawData.name.trim().toLowerCase();
+      }
+      
+      const validatedData = insertTagSchema.parse(rawData);
+      
+      const tag = await storage.createTag(validatedData);
+      
+      res.status(201).json(tag);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid request data", details: error.errors });
+      }
+      
+      if ((error as any).code === "23505") {
+        return res.status(409).json({ error: "Тег с таким названием уже существует" });
+      }
+      
+      console.error("Error creating tag:", error);
+      res.status(500).json({ error: "Failed to create tag" });
+    }
+  });
+
+  app.delete("/api/tags/:id", requireParentAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      await storage.deleteTag(id);
+      
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting tag:", error);
+      res.status(500).json({ error: "Failed to delete tag" });
     }
   });
 

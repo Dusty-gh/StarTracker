@@ -1,18 +1,8 @@
+import { storage } from "../storage";
+
 const DEFAULT_KEYWORDS = [
   "cat", "Poppy playtime", "dinosaur", "star wars", "italian brainrot", "huggy wuggy", "roblox"
 ];
-
-function getKeywordsList(): string[] {
-  const envKeywords = process.env.MEME_KEYWORDS;
-  if (envKeywords) {
-    const parsed = envKeywords.split(',').map(k => k.trim()).filter(k => k.length > 0);
-    // If env var is set but results in empty array, fall back to defaults
-    if (parsed.length > 0) {
-      return parsed;
-    }
-  }
-  return DEFAULT_KEYWORDS;
-}
 
 const DEFAULT_MEME_URL = "https://via.placeholder.com/400x400/a855f7/ffffff?text=Star+Earned";
 
@@ -39,10 +29,23 @@ export class MemeService {
     }
   }
 
-  private getRandomKeyword(): string {
-    const keywords = getKeywordsList();
-    const randomIndex = Math.floor(Math.random() * keywords.length);
-    return keywords[randomIndex];
+  private async getRandomKeyword(): Promise<string> {
+    try {
+      const tags = await storage.getAllTags();
+      
+      if (tags.length === 0) {
+        console.log("No tags found in database, using default keywords");
+        const randomIndex = Math.floor(Math.random() * DEFAULT_KEYWORDS.length);
+        return DEFAULT_KEYWORDS[randomIndex];
+      }
+      
+      const randomIndex = Math.floor(Math.random() * tags.length);
+      return tags[randomIndex].name;
+    } catch (error) {
+      console.error("Error fetching tags from database:", error);
+      const randomIndex = Math.floor(Math.random() * DEFAULT_KEYWORDS.length);
+      return DEFAULT_KEYWORDS[randomIndex];
+    }
   }
 
   async fetchRandomMeme(): Promise<string> {
@@ -52,7 +55,7 @@ export class MemeService {
     }
 
     try {
-      const tag = this.getRandomKeyword();
+      const tag = await this.getRandomKeyword();
       console.log(`Fetching Giphy GIF with tag: ${tag}`);
 
       const url = new URL(this.apiUrl);
